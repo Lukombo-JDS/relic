@@ -3,15 +3,19 @@ package main
 import (
 	"fmt"
 	"os"
+	"relic/internal/github"
 )
 
 const version = "0.1.0"
 
 func printHelp(){
+    
+    fmt.Println()
     fmt.Println("relic help:")
     fmt.Println("relic list         listing all the repositories")
     fmt.Println("relic version      current version of relic")
     fmt.Println("relic help         list of all the avaible commands")
+    fmt.Println()
 }
 
 func main() {
@@ -19,14 +23,14 @@ func main() {
 
     args := os.Args
     
-    if len(args) != 3 || args[1] != "relic" {
+    if len(args) < 2 {
         printHelp()
-        os.Exit(1)
+        return
     }
 
     // TODO: Récupérer la commande.
 
-    command := args[2]
+    command := args[1]
     
     // TODO: Exécuter la commande correspondante.
     
@@ -34,17 +38,20 @@ func main() {
         
         case "version":
             fmt.Println("relic v"+version)
-            os.Exit(0)
-            
+
         case "list":
-            fmt.Println("repositories...")
-            os.Exit(0)
+            list,err:=github.ListRepositories()
+            if err!=nil {
+                fmt.Fprintf(os.Stderr, "error: %s", err.Error())
+            }
+
+            fmt.Println(list)
 
         case "help":
             printHelp()
-            os.Exit(0)
 
         default:
+            fmt.Fprintf(os.Stderr, "Unknown command: %s\n", command)
             printHelp()
             os.Exit(1)
     }
