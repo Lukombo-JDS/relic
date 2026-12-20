@@ -2,20 +2,30 @@ package license
 
 import (
 	"embed"
+	"errors"
 	"fmt"
 )
 
+//go:embed templates/*.txt
 
 var templates embed.FS
 
-func Get(id string)([]byte, error){
+var ErrUnsupportedLicense = errors.New("unsupported license")
+
+func GetLicense(id string) ([]byte, error) {
 
     switch id {
-        case "MIT", "Apache-2.0", "GPL-3.0-only", "Unlicense":
+        case "Unlicense":
+            
         default:
-            return nil, fmt.Errorf("unsupported license: %s", id)
+            return nil,fmt.Errorf("get license: %w",ErrUnsupportedLicense)
+            
     }
 
-    return templates.ReadFile("templates/" + id + ".txt")
-    
+    content, err := templates.ReadFile("templates/"+id+".txt")
+    if err!=nil {
+       return nil,fmt.Errorf("get license: %w", err)
+    }
+
+    return content,nil
 }
