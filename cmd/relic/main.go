@@ -3,7 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
-	"relic/internal/github"
+	"github.com/Lukombo-JDS/relic/internal/github"
 )
 
 const version = "0.1.0"
@@ -42,10 +42,11 @@ func main() {
         case "list":
             list,err:=github.ListRepositories()
             if err!=nil {
-                fmt.Fprintf(os.Stderr, "error: %s", err.Error())
+                fmt.Fprintf(os.Stderr, "error: %v\n", err)
+                os.Exit(1)
             }
 
-            fmt.Println(list)
+            github.ExploitRepositories(list)
 
         case "help":
             printHelp()
